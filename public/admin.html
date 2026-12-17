@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin - Dev Quick Print</title>
+    <style>
+        body { font-family: sans-serif; background: #f1f5f9; padding: 15px; max-width: 550px; margin: auto; }
+        .top { background: #1e3a8a; color: #fff; padding: 16px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .item { background: #fff; padding: 12px 15px; border-radius: 10px; margin-bottom: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); display: flex; justify-content: space-between; align-items: center; }
+    </style>
+</head>
+<body>
+    <div class="top">
+        <div>
+            <h3 style="margin:0;">📊 Aaj Ka Hisab</h3>
+            <small>Dev Quick Print</small>
+        </div>
+        <div style="text-align:right;">
+            <span style="font-size:12px;">Total Kamai:</span><br>
+            <strong style="font-size:22px;" id="tot">₹0</strong>
+        </div>
+    </div>
+    <div id="list"></div>
+    <script>
+        async function load() {
+            const list = await fetch('/api/history').then(r => r.json());
+            const sum = list.reduce((s, x) => s + x.amount, 0);
+            document.getElementById('tot').innerText = "₹" + sum;
+            document.getElementById('list').innerHTML = list.map(x => `
+                <div class="item">
+                    <div>
+                        <b>${x.id}</b> — ${x.file}<br>
+                        <small style="color:#64748b;">${x.time} | ${x.type} (${x.pages}p x ${x.copies})</small>
+                    </div>
+                    <strong style="color:#16a34a; font-size:18px;">₹${x.amount}</strong>
+                </div>
+            `).join('') || '<p style="text-align:center; color:#64748b;">Abhi tak koi print nahi nikla hai.</p>';
+        }
+        load(); setInterval(load, 3000);
+    </script>
+</body>
+</html>

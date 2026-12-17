@@ -1,0 +1,126 @@
+﻿<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan & Print</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 15px; box-sizing: border-box; }
+        .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 100%; max-width: 420px; }
+        h1 { color: #2c3e50; text-align: center; margin-top: 0; margin-bottom: 10px; }
+        .rate-banner { background: #e8f4fd; color: #1a5276; padding: 10px; border-radius: 8px; text-align: center; font-weight: bold; margin-bottom: 20px; font-size: 14px; border: 1px solid #b6d4fe; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .tab-btn { flex: 1; padding: 10px; border: 2px solid #3498db; background: white; color: #3498db; font-weight: bold; border-radius: 6px; cursor: pointer; }
+        .tab-btn.active { background: #3498db; color: white; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 6px; color: #34495e; font-size: 14px; }
+        input[type="file"], input[type="number"] { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+        .radio-group { display: flex; gap: 10px; }
+        .radio-box { flex: 1; border: 2px solid #ddd; padding: 10px; border-radius: 8px; text-align: center; cursor: pointer; font-weight: bold; font-size: 14px; }
+        .radio-box input { display: none; }
+        .radio-box.selected { border-color: #27ae60; background: #eafaf1; color: #1e8449; }
+        .price-box { background: #fff3cd; color: #856404; padding: 12px; border-radius: 8px; text-align: center; font-size: 18px; font-weight: bold; margin: 15px 0; border: 1px solid #ffeeba; }
+        button.submit-btn { width: 100%; padding: 14px; background: #27ae60; color: white; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        button.submit-btn:hover { background: #219150; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🖨️ Scan & Print</h1>
+        <div class="rate-banner">
+            🌈 Colour: ₹10 / पेज &nbsp;|&nbsp; 📄 Black & White: ₹5 / पेज
+        </div>
+
+        <div class="tabs">
+            <button type="button" class="tab-btn active" onclick="switchTab('pdf')">📑 PDF प्रिंट</button>
+            <button type="button" class="tab-btn" onclick="switchTab('photo')">📷 ID / फोटो स्कैन</button>
+        </div>
+
+        <form action="/scan-print" method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="printType" id="printType" value="pdf">
+
+            <div id="pdfSection">
+                <div class="input-group">
+                    <label>अपनी PDF फाइल चुनें:</label>
+                    <input type="file" name="pdfFile" id="pdfInput" accept="application/pdf" required>
+                </div>
+            </div>
+
+            <div id="photoSection" class="hidden">
+                <div class="input-group">
+                    <label>आगे की फोटो (Front Side):</label>
+                    <input type="file" name="front" id="frontInput" accept="image/*" capture="environment">
+                </div>
+                <div class="input-group">
+                    <label>पीछे की फोटो (Back Side - वैकल्पिक):</label>
+                    <input type="file" name="back" accept="image/*" capture="environment">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>प्रिंट का प्रकार चुनें:</label>
+                <div class="radio-group">
+                    <label class="radio-box selected" id="colorLabel" onclick="selectColor('color')">
+                        <input type="radio" name="colorMode" value="color" checked>
+                        🌈 Colour Print<br><small>(₹10 प्रति पेज)</small>
+                    </label>
+                    <label class="radio-box" id="bwLabel" onclick="selectColor('bw')">
+                        <input type="radio" name="colorMode" value="bw">
+                        ⚫ Black & White<br><small>(₹5 प्रति पेज)</small>
+                    </label>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>कितनी कॉपी (Copies) चाहिए?</label>
+                <input type="number" name="copies" id="copies" value="1" min="1" max="50" onchange="updatePrice()" onkeyup="updatePrice()">
+            </div>
+
+            <div class="price-box">
+                कुल अनुमानित राशि: ₹<span id="totalPrice">10</span>
+            </div>
+
+            <button type="submit" class="submit-btn">प्रिंट के लिए भेजें</button>
+        </form>
+    </div>
+
+    <script>
+        let rate = 10;
+        function switchTab(type) {
+            document.getElementById('printType').value = type;
+            const btns = document.querySelectorAll('.tab-btn');
+            btns.forEach(b => b.classList.remove('active'));
+            if (type === 'pdf') {
+                btns[0].classList.add('active');
+                document.getElementById('pdfSection').classList.remove('hidden');
+                document.getElementById('photoSection').classList.add('hidden');
+                document.getElementById('pdfInput').required = true;
+                document.getElementById('frontInput').required = false;
+            } else {
+                btns[1].classList.add('active');
+                document.getElementById('pdfSection').classList.add('hidden');
+                document.getElementById('photoSection').classList.remove('hidden');
+                document.getElementById('pdfInput').required = false;
+                document.getElementById('frontInput').required = true;
+            }
+        }
+        function selectColor(mode) {
+            document.getElementById('bwLabel').classList.remove('selected');
+            document.getElementById('colorLabel').classList.remove('selected');
+            if (mode === 'color') {
+                document.getElementById('colorLabel').classList.add('selected');
+                rate = 10;
+            } else {
+                document.getElementById('bwLabel').classList.add('selected');
+                rate = 5;
+            }
+            updatePrice();
+        }
+        function updatePrice() {
+            const copies = parseInt(document.getElementById('copies').value) || 1;
+            document.getElementById('totalPrice').innerText = rate * copies;
+        }
+    </script>
+</body>
+</html>
