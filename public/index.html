@@ -14,7 +14,7 @@
         .tab-btn.active { background: #3498db; color: white; }
         .input-group { margin-bottom: 15px; }
         label { display: block; font-weight: bold; margin-bottom: 6px; color: #34495e; font-size: 14px; }
-        input[type="file"], input[type="number"] { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+        input[type="file"], input[type="number"], input[type="text"] { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
         .radio-group { display: flex; gap: 10px; }
         .radio-box { flex: 1; border: 2px solid #ddd; padding: 10px; border-radius: 8px; text-align: center; cursor: pointer; font-weight: bold; font-size: 14px; }
         .radio-box input { display: none; }
@@ -45,16 +45,21 @@
                     <label>अपनी PDF फाइल चुनें:</label>
                     <input type="file" name="pdfFile" id="pdfInput" accept="application/pdf" required>
                 </div>
+
+                <div class="input-group">
+                    <label>Custom Pages (वैकल्पिक):</label>
+                    <input type="text" name="customPages" placeholder="सभी पेज के लिए खाली छोड़ें (या लिखें: 1-3, 5)">
+                </div>
             </div>
 
             <div id="photoSection" class="hidden">
                 <div class="input-group">
-                    <label>आगे की फोटो (Front Side):</label>
-                    <input type="file" name="front" id="frontInput" accept="image/*" capture="environment">
+                    <label>आगे की फोटो (कैमरा या गैलरी से चुनें):</label>
+                    <input type="file" name="front" id="frontInput" accept="image/*">
                 </div>
                 <div class="input-group">
-                    <label>पीछे की फोटो (Back Side - वैकल्पिक):</label>
-                    <input type="file" name="back" accept="image/*" capture="environment">
+                    <label>पीछे की फोटो (वैकल्पिक - कैमरा या गैलरी से चुनें):</label>
+                    <input type="file" name="back" accept="image/*">
                 </div>
             </div>
 
